@@ -1,0 +1,10 @@
+node_modules
+npm-debug.log
+.env
+.git
+.gitignore
+README.md
+architecture-notes.txt
+thunder-tests
+test_api.js
+test_image.jpg

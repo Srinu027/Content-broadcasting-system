@@ -1,0 +1,104 @@
+CONTENT BROADCASTING SYSTEM — ARCHITECTURE NOTES
+=================================================
+
+1. AUTHENTICATION & RBAC FLOW
+------------------------------
+- Users register with role (principal/teacher). Password hashed with bcrypt (10 rounds).
+- On login, JWT signed with { userId, role, email } payload. Token expiry: 7 days.
+- auth.middleware.js: verifies JWT on every protected route, attaches req.user.
+- rbac.middleware.js: requireRole('principal') or requireRole('teacher') guard.
+- Teacher routes additionally verify resource ownership (uploaded_by === req.user.id).
+
+2. SUBJECT-BASED SYSTEM DESIGN
+-------------------------------
+- Each teacher-subject pair has one ContentSlot row (ensures uniqueness per teacher per subject).
+- Content items are linked to ContentSlots via ContentSchedule with rotation_order and duration.
+- Subjects are free-form strings (maths, science, english, etc.) — no enum constraint.
+- The public API groups active content by subject for a given teacher.
+
+3. UPLOAD HANDLING APPROACH
+----------------------------
+- Multer handles multipart/form-data. File type validated in fileFilter (mimetype check).
+- File size enforced at 10MB via Multer limits (before reaching the controller).
+- Files stored to uploads/ on the server filesystem. Path stored in DB.
+- file_url constructed as absolute URL for direct client consumption.
+- Static file serving: Express serves /uploads as a static directory.
+- Bonus: S3 upload can replace the local disk write in upload.service.js — interface stays identical.
+
+4. APPROVAL WORKFLOW DESIGN
+----------------------------
+- Content starts as 'pending' on creation.
+- Only role=principal can transition to 'approved' or 'rejected'.
+- Rejection requires a non-empty reason (stored in rejection_reason column).
+- A content item can only be approved/rejected once (idempotency check).
+- Approved content is still gated by scheduling — approval alone does NOT make it live.
+
+5. SCHEDULING / ROTATION LOGIC (MOST IMPORTANT)
+-------------------------------------------------
+- No background jobs or cron needed. Rotation is computed PURELY from wall-clock time.
+- Each subject for a teacher has an independent rotation cycle.
+- Cycle anchor: the earliest start_time among the active content pool for that subject.
+- Algorithm:
+    a. Filter: status='approved', NOW() BETWEEN start_time AND end_time
+    b. Sort by rotation_order ASC, then created_at ASC
+    c. total_cycle = sum of all rotation_duration values in the group
+    d. elapsed_minutes = (NOW() - anchor_start_time) in minutes
+    e. position = elapsed_minutes % total_cycle
+    f. Walk the sorted list accumulating durations to find the active item
+- This is stateless and deterministic — any server instance computes the same result.
+
+6. DATABASE DESIGN DECISIONS
+-----------------------------
+- UUIDs as primary keys (gen_random_uuid()) for global uniqueness and safe exposure in URLs.
+- content.status uses a CHECK constraint to enforce valid lifecycle values.
+- content_slots ensures uniqueness per (teacher, subject) pair.
+- Indexes on: content(uploaded_by), content(status), content(subject),
+  and a composite index on (start_time, end_time, status) for the broadcast query.
+- No soft deletes — content deletion is hard (CASCADE from users).
+
+7. MIDDLEWARE USAGE
+--------------------
+- auth.middleware.js → applied globally to /api/* routes (via route-level usage)
+- rbac.middleware.js → applied per-route for fine-grained access
+- upload.middleware.js → applied only to POST /api/content/upload
+- rateLimiter.middleware.js → applied only to GET /content/live/:teacherId
+- errorHandler.middleware.js → registered last in app.js
+
+8. SCALABILITY APPROACH
+------------------------
+- Redis caching on /content/live endpoint (TTL=60s): removes DB load from high-frequency public reads.
+- Cache invalidation on approval/rejection events ensures consistency.
+- Stateless scheduling (no cron): horizontally scalable — add more app containers freely.
+- Connection pooling via pg Pool (max: 20 connections).
+- Rate limiting protects the public endpoint from DDoS.
+- For future scale: move file storage to S3 (upload.service.js is abstracted for this),
+  add a message queue (Bull/BullMQ) for approval notification emails,
+  and shard content_schedule table by teacher_id.
+
+9. FOLDER STRUCTURE RATIONALE
+-------------------------------
+- controllers/ → thin HTTP layer (parse req, call service, send res)
+- services/ → business logic, database queries
+- models/ → SQL query functions (reusable DB operations)
+- middlewares/ → cross-cutting concerns
+- utils/ → pure helpers (no side effects)
+- config/ → external connections (DB, Redis)
+
+10. REDIS CACHING (BONUS)
+---------------------------
+- Cache key format: live:{teacherId}:{subject|all}
+- TTL: 60 seconds (keeps rotation fresh while reducing DB load)
+- Cache miss: query DB → compute active content → store in Redis
+- Cache invalidation: on approve/reject → flush live:{teacherId}:* keys
+- Graceful fallback: if Redis is unavailable, the app functions without caching
+
+11. ERROR HANDLING STRATEGY
+----------------------------
+- Global error handler (errorHandler.middleware.js) catches all unhandled errors
+- Multer errors → 400 with descriptive message
+- JWT expiry → 401 Unauthorized
+- Missing/invalid fields → 400 Bad Request with field-level errors
+- Unauthorized role access → 403 Forbidden
+- Not found → 404 Not Found
+- Duplicate entries (PG 23505) → 409 Conflict
+- All unhandled → 500 Internal Server Error (stack hidden in production)

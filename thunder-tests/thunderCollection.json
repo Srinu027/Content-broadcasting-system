@@ -1,0 +1,240 @@
+[
+  {
+    "_id": "col_cbs_main",
+    "colName": "Content Broadcasting System",
+    "created": "2026-04-27T17:00:00.000Z",
+    "sortNum": 10000,
+    "folders": [
+      { "_id": "fld_01", "name": "0. Health Check", "containerId": "col_cbs_main", "created": "2026-04-27T17:00:00.000Z", "sortNum": 10000 },
+      { "_id": "fld_02", "name": "1. Authentication", "containerId": "col_cbs_main", "created": "2026-04-27T17:00:01.000Z", "sortNum": 20000 },
+      { "_id": "fld_03", "name": "2. Content Upload (Teacher)", "containerId": "col_cbs_main", "created": "2026-04-27T17:00:02.000Z", "sortNum": 30000 },
+      { "_id": "fld_04", "name": "3. Content Management", "containerId": "col_cbs_main", "created": "2026-04-27T17:00:03.000Z", "sortNum": 40000 },
+      { "_id": "fld_05", "name": "4. Approval Workflow (Principal)", "containerId": "col_cbs_main", "created": "2026-04-27T17:00:04.000Z", "sortNum": 50000 },
+      { "_id": "fld_06", "name": "5. Public Broadcast (No Auth)", "containerId": "col_cbs_main", "created": "2026-04-27T17:00:05.000Z", "sortNum": 60000 },
+      { "_id": "fld_07", "name": "6. Analytics & Pagination", "containerId": "col_cbs_main", "created": "2026-04-27T17:00:06.000Z", "sortNum": 70000 },
+      { "_id": "fld_08", "name": "7. Edge Cases & Errors", "containerId": "col_cbs_main", "created": "2026-04-27T17:00:07.000Z", "sortNum": 80000 }
+    ],
+    "requests": [
+      {
+        "_id": "req_001", "colId": "col_cbs_main", "containerId": "fld_01", "name": "Health Check", "url": "{{baseUrl}}/health", "method": "GET", "sortNum": 10000,
+        "headers": [], "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_002", "colId": "col_cbs_main", "containerId": "fld_01", "name": "API Info", "url": "{{baseUrl}}/", "method": "GET", "sortNum": 20000,
+        "headers": [], "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_010", "colId": "col_cbs_main", "containerId": "fld_02", "name": "Login - Principal ★ Run First", "url": "{{baseUrl}}/api/auth/login", "method": "POST", "sortNum": 10000,
+        "headers": [{ "name": "Content-Type", "value": "application/json" }],
+        "body": { "type": "json", "raw": "{\n  \"email\": \"principal@school.com\",\n  \"password\": \"password123\"\n}" },
+        "tests": [
+          { "type": "res-code", "custom": "", "action": "equal", "value": "200" },
+          { "type": "res-body", "custom": "json.data.token", "action": "setenv", "value": "principalToken" }
+        ]
+      },
+      {
+        "_id": "req_011", "colId": "col_cbs_main", "containerId": "fld_02", "name": "Login - Teacher 1 ★ Run First", "url": "{{baseUrl}}/api/auth/login", "method": "POST", "sortNum": 20000,
+        "headers": [{ "name": "Content-Type", "value": "application/json" }],
+        "body": { "type": "json", "raw": "{\n  \"email\": \"teacher1@school.com\",\n  \"password\": \"password123\"\n}" },
+        "tests": [
+          { "type": "res-code", "custom": "", "action": "equal", "value": "200" },
+          { "type": "res-body", "custom": "json.data.token", "action": "setenv", "value": "teacherToken" }
+        ]
+      },
+      {
+        "_id": "req_012", "colId": "col_cbs_main", "containerId": "fld_02", "name": "Login - Teacher 2", "url": "{{baseUrl}}/api/auth/login", "method": "POST", "sortNum": 25000,
+        "headers": [{ "name": "Content-Type", "value": "application/json" }],
+        "body": { "type": "json", "raw": "{\n  \"email\": \"teacher2@school.com\",\n  \"password\": \"password123\"\n}" },
+        "tests": [
+          { "type": "res-code", "custom": "", "action": "equal", "value": "200" },
+          { "type": "res-body", "custom": "json.data.token", "action": "setenv", "value": "teacher2Token" }
+        ]
+      },
+      {
+        "_id": "req_013", "colId": "col_cbs_main", "containerId": "fld_02", "name": "Login - Wrong Password (401)", "url": "{{baseUrl}}/api/auth/login", "method": "POST", "sortNum": 30000,
+        "headers": [{ "name": "Content-Type", "value": "application/json" }],
+        "body": { "type": "json", "raw": "{\n  \"email\": \"teacher1@school.com\",\n  \"password\": \"wrongpassword\"\n}" },
+        "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "401" }]
+      },
+      {
+        "_id": "req_014", "colId": "col_cbs_main", "containerId": "fld_02", "name": "Register New Teacher", "url": "{{baseUrl}}/api/auth/register", "method": "POST", "sortNum": 40000,
+        "headers": [{ "name": "Content-Type", "value": "application/json" }],
+        "body": { "type": "json", "raw": "{\n  \"name\": \"Teacher Demo\",\n  \"email\": \"demo@school.com\",\n  \"password\": \"password123\",\n  \"role\": \"teacher\"\n}" },
+        "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "201" }]
+      },
+      {
+        "_id": "req_015", "colId": "col_cbs_main", "containerId": "fld_02", "name": "Get My Profile (Teacher)", "url": "{{baseUrl}}/api/auth/me", "method": "GET", "sortNum": 50000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{teacherToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_016", "colId": "col_cbs_main", "containerId": "fld_02", "name": "Get Profile - No Token (401)", "url": "{{baseUrl}}/api/auth/me", "method": "GET", "sortNum": 60000,
+        "headers": [], "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "401" }]
+      },
+      {
+        "_id": "req_020", "colId": "col_cbs_main", "containerId": "fld_03", "name": "Upload - Maths Ch1 (5min)", "url": "{{baseUrl}}/api/content/upload", "method": "POST", "sortNum": 10000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{teacherToken}}" }],
+        "body": { "type": "formdata", "form": [
+          { "name": "title", "value": "Maths Chapter 1 - Algebra" },
+          { "name": "subject", "value": "maths" },
+          { "name": "description", "value": "Introduction to Algebra for Grade 10" },
+          { "name": "start_time", "value": "2026-04-27T00:00:00Z" },
+          { "name": "end_time", "value": "2026-12-31T23:59:59Z" },
+          { "name": "rotation_duration", "value": "5" },
+          { "name": "file", "value": "", "type": "file" }
+        ]},
+        "tests": [
+          { "type": "res-code", "custom": "", "action": "equal", "value": "201" },
+          { "type": "res-body", "custom": "json.data.id", "action": "setenv", "value": "contentId" }
+        ]
+      },
+      {
+        "_id": "req_021", "colId": "col_cbs_main", "containerId": "fld_03", "name": "Upload - Maths Ch2 (10min)", "url": "{{baseUrl}}/api/content/upload", "method": "POST", "sortNum": 20000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{teacherToken}}" }],
+        "body": { "type": "formdata", "form": [
+          { "name": "title", "value": "Maths Chapter 2 - Geometry" },
+          { "name": "subject", "value": "maths" },
+          { "name": "description", "value": "Geometry fundamentals with diagrams" },
+          { "name": "start_time", "value": "2026-04-27T00:00:00Z" },
+          { "name": "end_time", "value": "2026-12-31T23:59:59Z" },
+          { "name": "rotation_duration", "value": "10" },
+          { "name": "file", "value": "", "type": "file" }
+        ]},
+        "tests": [
+          { "type": "res-code", "custom": "", "action": "equal", "value": "201" },
+          { "type": "res-body", "custom": "json.data.id", "action": "setenv", "value": "contentId2" }
+        ]
+      },
+      {
+        "_id": "req_022", "colId": "col_cbs_main", "containerId": "fld_03", "name": "Upload - Science", "url": "{{baseUrl}}/api/content/upload", "method": "POST", "sortNum": 30000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{teacherToken}}" }],
+        "body": { "type": "formdata", "form": [
+          { "name": "title", "value": "Science - Solar System" },
+          { "name": "subject", "value": "science" },
+          { "name": "description", "value": "Planets and their orbits" },
+          { "name": "start_time", "value": "2026-04-27T00:00:00Z" },
+          { "name": "end_time", "value": "2026-12-31T23:59:59Z" },
+          { "name": "rotation_duration", "value": "5" },
+          { "name": "file", "value": "", "type": "file" }
+        ]},
+        "tests": [
+          { "type": "res-code", "custom": "", "action": "equal", "value": "201" },
+          { "type": "res-body", "custom": "json.data.id", "action": "setenv", "value": "contentId3" }
+        ]
+      },
+      {
+        "_id": "req_023", "colId": "col_cbs_main", "containerId": "fld_03", "name": "Upload - No File (400)", "url": "{{baseUrl}}/api/content/upload", "method": "POST", "sortNum": 40000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{teacherToken}}" }, { "name": "Content-Type", "value": "application/json" }],
+        "body": { "type": "json", "raw": "{\n  \"title\": \"No File Test\",\n  \"subject\": \"maths\"\n}" },
+        "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "400" }]
+      },
+      {
+        "_id": "req_024", "colId": "col_cbs_main", "containerId": "fld_03", "name": "Upload - Principal Denied (403)", "url": "{{baseUrl}}/api/content/upload", "method": "POST", "sortNum": 50000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{principalToken}}" }],
+        "body": { "type": "formdata", "form": [
+          { "name": "title", "value": "Principal Upload" },
+          { "name": "subject", "value": "maths" },
+          { "name": "file", "value": "", "type": "file" }
+        ]},
+        "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "403" }]
+      },
+      {
+        "_id": "req_030", "colId": "col_cbs_main", "containerId": "fld_04", "name": "Get My Content (Teacher)", "url": "{{baseUrl}}/api/content/my", "method": "GET", "sortNum": 10000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{teacherToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_031", "colId": "col_cbs_main", "containerId": "fld_04", "name": "Get My Content - Filter Maths", "url": "{{baseUrl}}/api/content/my?subject=maths", "method": "GET", "sortNum": 20000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{teacherToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_032", "colId": "col_cbs_main", "containerId": "fld_04", "name": "Get Content By ID", "url": "{{baseUrl}}/api/content/{{contentId}}", "method": "GET", "sortNum": 30000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{teacherToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_040", "colId": "col_cbs_main", "containerId": "fld_05", "name": "Get Pending Content", "url": "{{baseUrl}}/api/approval/pending", "method": "GET", "sortNum": 10000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{principalToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_041", "colId": "col_cbs_main", "containerId": "fld_05", "name": "Get All Content", "url": "{{baseUrl}}/api/approval/all", "method": "GET", "sortNum": 20000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{principalToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_042", "colId": "col_cbs_main", "containerId": "fld_05", "name": "Approve Content 1 ✓", "url": "{{baseUrl}}/api/approval/{{contentId}}/approve", "method": "PUT", "sortNum": 30000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{principalToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_043", "colId": "col_cbs_main", "containerId": "fld_05", "name": "Approve Content 2 ✓", "url": "{{baseUrl}}/api/approval/{{contentId2}}/approve", "method": "PUT", "sortNum": 40000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{principalToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_044", "colId": "col_cbs_main", "containerId": "fld_05", "name": "Re-Approve (409 Conflict)", "url": "{{baseUrl}}/api/approval/{{contentId}}/approve", "method": "PUT", "sortNum": 50000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{principalToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "409" }]
+      },
+      {
+        "_id": "req_045", "colId": "col_cbs_main", "containerId": "fld_05", "name": "Reject Content 3 ✗", "url": "{{baseUrl}}/api/approval/{{contentId3}}/reject", "method": "PUT", "sortNum": 60000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{principalToken}}" }, { "name": "Content-Type", "value": "application/json" }],
+        "body": { "type": "json", "raw": "{\n  \"reason\": \"Image quality is too low for broadcast\"\n}" },
+        "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_046", "colId": "col_cbs_main", "containerId": "fld_05", "name": "Reject No Reason (400)", "url": "{{baseUrl}}/api/approval/{{contentId3}}/reject", "method": "PUT", "sortNum": 65000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{principalToken}}" }, { "name": "Content-Type", "value": "application/json" }],
+        "body": { "type": "json", "raw": "{}" },
+        "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "400" }]
+      },
+      {
+        "_id": "req_047", "colId": "col_cbs_main", "containerId": "fld_05", "name": "Teacher Access Denied (403)", "url": "{{baseUrl}}/api/approval/pending", "method": "GET", "sortNum": 70000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{teacherToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "403" }]
+      },
+      {
+        "_id": "req_050", "colId": "col_cbs_main", "containerId": "fld_06", "name": "Live Content - All Subjects", "url": "{{baseUrl}}/content/live/{{teacherId}}", "method": "GET", "sortNum": 10000,
+        "headers": [], "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_051", "colId": "col_cbs_main", "containerId": "fld_06", "name": "Live Content - Maths Only", "url": "{{baseUrl}}/content/live/{{teacherId}}?subject=maths", "method": "GET", "sortNum": 20000,
+        "headers": [], "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_052", "colId": "col_cbs_main", "containerId": "fld_06", "name": "Live - Unknown Subject (empty)", "url": "{{baseUrl}}/content/live/{{teacherId}}?subject=history", "method": "GET", "sortNum": 30000,
+        "headers": [], "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_053", "colId": "col_cbs_main", "containerId": "fld_06", "name": "Live - Invalid Teacher (empty)", "url": "{{baseUrl}}/content/live/00000000-0000-0000-0000-999999999999", "method": "GET", "sortNum": 40000,
+        "headers": [], "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_060", "colId": "col_cbs_main", "containerId": "fld_07", "name": "Subject Analytics", "url": "{{baseUrl}}/api/analytics/subjects", "method": "GET", "sortNum": 10000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{principalToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_061", "colId": "col_cbs_main", "containerId": "fld_07", "name": "All Content Paginated", "url": "{{baseUrl}}/api/content?page=1&limit=10", "method": "GET", "sortNum": 20000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{principalToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "200" }]
+      },
+      {
+        "_id": "req_062", "colId": "col_cbs_main", "containerId": "fld_07", "name": "Analytics - Teacher Denied (403)", "url": "{{baseUrl}}/api/analytics/subjects", "method": "GET", "sortNum": 30000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{teacherToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "403" }]
+      },
+      {
+        "_id": "req_070", "colId": "col_cbs_main", "containerId": "fld_08", "name": "Delete Approved (409)", "url": "{{baseUrl}}/api/content/{{contentId}}", "method": "DELETE", "sortNum": 10000,
+        "headers": [{ "name": "Authorization", "value": "Bearer {{teacherToken}}" }],
+        "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "409" }]
+      },
+      {
+        "_id": "req_071", "colId": "col_cbs_main", "containerId": "fld_08", "name": "404 Not Found Route", "url": "{{baseUrl}}/nonexistent", "method": "GET", "sortNum": 20000,
+        "headers": [], "body": { "type": "none" }, "tests": [{ "type": "res-code", "custom": "", "action": "equal", "value": "404" }]
+      }
+    ]
+  }
+]

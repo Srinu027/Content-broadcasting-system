@@ -1,0 +1,45 @@
+[
+  {
+    "_id": "env_cbs_001",
+    "name": "CBS Local",
+    "default": true,
+    "data": [
+      {
+        "name": "baseUrl",
+        "value": "http://localhost:3000"
+      },
+      {
+        "name": "principalToken",
+        "value": ""
+      },
+      {
+        "name": "teacherToken",
+        "value": ""
+      },
+      {
+        "name": "teacher2Token",
+        "value": ""
+      },
+      {
+        "name": "contentId",
+        "value": ""
+      },
+      {
+        "name": "contentId2",
+        "value": ""
+      },
+      {
+        "name": "contentId3",
+        "value": ""
+      },
+      {
+        "name": "teacherId",
+        "value": "00000000-0000-0000-0000-000000000002"
+      },
+      {
+        "name": "teacher2Id",
+        "value": "00000000-0000-0000-0000-000000000003"
+      }
+    ]
+  }
+]

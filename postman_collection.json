@@ -1,0 +1,674 @@
+{
+  "info": {
+    "name": "Content Broadcasting System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "API Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login - Principal ★ Run First",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"principal@school.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login - Teacher 1 ★ Run First",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"teacher1@school.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login - Teacher 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"teacher2@school.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login - Wrong Password (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"teacher1@school.com\",\n  \"password\": \"wrongpassword\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register New Teacher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Teacher Demo\",\n  \"email\": \"demo@school.com\",\n  \"password\": \"password123\",\n  \"role\": \"teacher\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get My Profile (Teacher)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Get Profile - No Token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Content Upload (Teacher)",
+      "item": [
+        {
+          "name": "Upload - Maths Ch1 (5min)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/content/upload",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Maths Chapter 1 - Algebra",
+                  "type": "text"
+                },
+                {
+                  "key": "subject",
+                  "value": "maths",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Introduction to Algebra for Grade 10",
+                  "type": "text"
+                },
+                {
+                  "key": "start_time",
+                  "value": "2026-04-27T00:00:00Z",
+                  "type": "text"
+                },
+                {
+                  "key": "end_time",
+                  "value": "2026-12-31T23:59:59Z",
+                  "type": "text"
+                },
+                {
+                  "key": "rotation_duration",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "value": "",
+                  "type": "file"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload - Maths Ch2 (10min)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/content/upload",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Maths Chapter 2 - Geometry",
+                  "type": "text"
+                },
+                {
+                  "key": "subject",
+                  "value": "maths",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Geometry fundamentals with diagrams",
+                  "type": "text"
+                },
+                {
+                  "key": "start_time",
+                  "value": "2026-04-27T00:00:00Z",
+                  "type": "text"
+                },
+                {
+                  "key": "end_time",
+                  "value": "2026-12-31T23:59:59Z",
+                  "type": "text"
+                },
+                {
+                  "key": "rotation_duration",
+                  "value": "10",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "value": "",
+                  "type": "file"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload - Science",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/content/upload",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Science - Solar System",
+                  "type": "text"
+                },
+                {
+                  "key": "subject",
+                  "value": "science",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Planets and their orbits",
+                  "type": "text"
+                },
+                {
+                  "key": "start_time",
+                  "value": "2026-04-27T00:00:00Z",
+                  "type": "text"
+                },
+                {
+                  "key": "end_time",
+                  "value": "2026-12-31T23:59:59Z",
+                  "type": "text"
+                },
+                {
+                  "key": "rotation_duration",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "value": "",
+                  "type": "file"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload - No File (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/content/upload",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"No File Test\",\n  \"subject\": \"maths\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Upload - Principal Denied (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/content/upload",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Principal Upload",
+                  "type": "text"
+                },
+                {
+                  "key": "subject",
+                  "value": "maths",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "value": "",
+                  "type": "file"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Content Management",
+      "item": [
+        {
+          "name": "Get My Content (Teacher)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/content/my"
+          }
+        },
+        {
+          "name": "Get My Content - Filter Maths",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/content/my?subject=maths"
+          }
+        },
+        {
+          "name": "Get Content By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/content/{{contentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Approval Workflow (Principal)",
+      "item": [
+        {
+          "name": "Get Pending Content",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/approval/pending"
+          }
+        },
+        {
+          "name": "Get All Content",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/approval/all"
+          }
+        },
+        {
+          "name": "Approve Content 1 ✓",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/approval/{{contentId}}/approve"
+          }
+        },
+        {
+          "name": "Approve Content 2 ✓",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/approval/{{contentId2}}/approve"
+          }
+        },
+        {
+          "name": "Re-Approve (409 Conflict)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/approval/{{contentId}}/approve"
+          }
+        },
+        {
+          "name": "Reject Content 3 ✗",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/approval/{{contentId3}}/reject",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Image quality is too low for broadcast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reject No Reason (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/approval/{{contentId3}}/reject",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Teacher Access Denied (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/approval/pending"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Public Broadcast (No Auth)",
+      "item": [
+        {
+          "name": "Live Content - All Subjects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/content/live/{{teacherId}}"
+          }
+        },
+        {
+          "name": "Live Content - Maths Only",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/content/live/{{teacherId}}?subject=maths"
+          }
+        },
+        {
+          "name": "Live - Unknown Subject (empty)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/content/live/{{teacherId}}?subject=history"
+          }
+        },
+        {
+          "name": "Live - Invalid Teacher (empty)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/content/live/00000000-0000-0000-0000-999999999999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Analytics & Pagination",
+      "item": [
+        {
+          "name": "Subject Analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/analytics/subjects"
+          }
+        },
+        {
+          "name": "All Content Paginated",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{principalToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/content?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Analytics - Teacher Denied (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/analytics/subjects"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Edge Cases & Errors",
+      "item": [
+        {
+          "name": "Delete Approved (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/content/{{contentId}}"
+          }
+        },
+        {
+          "name": "404 Not Found Route",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/nonexistent"
+          }
+        }
+      ]
+    }
+  ]
+}
